@@ -45,15 +45,15 @@ query = "how many leaves does an employ gets"
 
 # for i in match:
 #     print(i.page_content,end ="="*10)
-
+"""
 prompt = ChatPromptTemplate.from_template(
-    """
+   
     You are an HR assistant.
 
     Answer the following question and context:
     {question},
     {context}
-    """
+    
 )
 
 parse = StrOutputParser()
@@ -66,4 +66,50 @@ chain = prompt|llm|parse
 
 res = chain.invoke({'question':question,'context':context_text})
 
-print(res)
+print(res)"""
+
+#tool
+
+retriever = vec_store.as_retriever(search_kwargs={"k": 3})  # returns top 3 relevant chunks
+
+#retriver
+def search_hr_policy(question:str)->str:
+    """
+    Search the HR policy document for information about leave, work from home,
+    probation, notice period, reimbursement, code of conduct, holidays, or exit process.
+    
+    """
+    matching_chunks = retriever.invoke(question)
+    return "\n\n".join(chunk.page_content for chunk in matching_chunks)
+
+#agent
+hr_assistant = create_agent(
+    model = llm,
+    tools=[search_hr_policy],
+    system_prompt= """ 
+    
+    You are a friendly HR assistant working for Acme Crop. 
+    Always use the search_hr_policy tool to look up 
+    facts before answering. 
+    If the answer isn't in the search results, say you don't know "
+    instead of guessing."
+    """
+)
+
+print("HR assistant agent is ready to answer questions!")
+
+def ask_hr_assistant(question: str) -> str:
+    """Send a question to the RAG agent and print a nicely formatted answer."""
+    print("=" * 60)
+    print("QUESTION:", question)
+    print("-" * 60)
+
+    response = hr_assistant.invoke({"messages": [{"role": "user", "content": question}]})
+    answer = response["messages"][-1].content
+
+    print("ANSWER:", answer)
+    print("=" * 60)
+    print()
+    return answer
+
+ask_hr_assistant("How many leaves does an employee get?")
