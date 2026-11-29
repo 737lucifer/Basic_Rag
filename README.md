@@ -14,38 +14,63 @@ Agentic RAG: Uses a LangChain agent that can call an HR policy search tool.
 LLM Integration: Uses Groq API for fast LLM inference.
 Persistent Storage: Saves and loads FAISS indexes to avoid rebuilding embeddings every time.
 🏗️ Architecture
-text
-                HR Policy Document
-                       |
-                       v
-                 Document Loader
-                       |
-                       v
-                  Text Splitter
-                       |
-                       v
-                 Jina Embeddings
-                       |
-                       v
-                  FAISS Vector DB
-                       |
-                       v
-                    Retriever
-                       |
-                       v
-               HR Policy Search Tool
-                       |
-                       v
-                 LangChain Agent
-                       |
-                       v
-                   Groq LLM
-                       |
-                       v
-                 HR Assistant
-                       |
-                       v
-                  User Response
+                 ┌──────────────────────┐
+                 │ HR Policy Documents   │
+                 │     (hrPolicy.txt)    │
+                 └──────────┬───────────┘
+                            │
+                            ▼
+                 ┌──────────────────────┐
+                 │   Document Loader    │
+                 └──────────┬───────────┘
+                            │
+                            ▼
+                 ┌──────────────────────┐
+                 │    Text Splitter     │
+                 │ (RecursiveCharacter) │
+                 └──────────┬───────────┘
+                            │
+                            ▼
+                 ┌──────────────────────┐
+                 │    Jina Embeddings   │
+                 └──────────┬───────────┘
+                            │
+                            ▼
+                 ┌──────────────────────┐
+                 │      FAISS DB        │
+                 │   Vector Storage     │
+                 └──────────┬───────────┘
+                            │
+                            ▼
+                 ┌──────────────────────┐
+                 │      Retriever       │
+                 └──────────┬───────────┘
+                            │
+                            ▼
+                 ┌──────────────────────┐
+                 │ HR Policy Search Tool│
+                 └──────────┬───────────┘
+                            │
+                            ▼
+                 ┌──────────────────────┐
+                 │   LangChain Agent    │
+                 │     (LangGraph)      │
+                 └──────────┬───────────┘
+                            │
+                            ▼
+                 ┌──────────────────────┐
+                 │       Groq LLM       │
+                 └──────────┬───────────┘
+                            │
+                            ▼
+                 ┌──────────────────────┐
+                 │    HR Assistant      │
+                 └──────────┬───────────┘
+                            │
+                            ▼
+                 ┌──────────────────────┐
+                 │    User Response     │
+                 └──────────────────────┘
 
 🛠️ Tech Stack
 Technology	Purpose
@@ -57,7 +82,6 @@ Jina AI	Text embeddings
 FAISS	Vector database
 Python-dotenv	Environment variable management
 📁 Project Structure
-text
 hr_assistant/
 │
 ├── data/
